@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sharedflow.ui.theme.SharedFlowTheme
 import kotlinx.coroutines.flow.SharedFlow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,10 +59,18 @@ fun MainScreen(
 
     // LaunchedEffect запускает корутину при первой композиции
     LaunchedEffect(key1 = Unit) { // key1 = Unit означает "запустить только один раз"
-        sharedFlow.collect { // Подписываемся на SharedFlow и собираем значения
-            messages.add(it) // Добавляем каждое полученное значение в список
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // функцию для отмены и перезапуска асинхронных задач
+            sharedFlow.collect { // Подписываемся на SharedFlow и собираем значения
+                println("Collecting $it")
+                messages.add(it) // Добавляем каждое полученное значение в список
+            }
         }
     }
+
+    // основное действие больше не собирает значения и не добавляет их в список RecyclerView
+    // предотвращение ненужных обновлений интерфейса, управляемых потоком,
+    // когда приложение работает в фоновом режиме.
 
     // LazyColumn загружает элементы только когда они видны на экране
     LazyColumn(modifier = modifier) {

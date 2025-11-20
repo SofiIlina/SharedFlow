@@ -19,10 +19,11 @@ class DemoViewModel : ViewModel() {
 
     //  для запуска потока с использованием области видимости модели представления
     //  Это гарантирует, что поток завершится при уничтожении модели представления
-    fun sharedFlowInit() {
+    private fun sharedFlowInit() {
         viewModelScope.launch {
             for (i in 1..1000) {
                 delay(2000)
+                println("Emitting $i")
                 _sharedFlow.emit(i)
             }
         }
